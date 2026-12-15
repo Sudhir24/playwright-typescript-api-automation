@@ -99,3 +99,27 @@ test('Request_with_Query_Param', async({request})=> {
         expect(postJSONresponse.title).toBe(payloadData.title)
         expect(postJSONresponse.description).toBe(payloadData.description)
     })
+
+    test('PATCH - patch for price', async({request})=>{
+        //field need to update
+        const patchPayload = {
+            price: 100,
+        }
+
+        //Sending patch request for newly added product i.e. 195
+        const patchResponse = await request.patch('products/1', {
+            data: patchPayload
+        })
+
+        //Verify HTTP server code
+        expect(patchResponse.status()).toBe(200)
+        expect(patchResponse.ok()).toBeTruthy()
+
+        //Parse JSON response
+        const responsePatchJSON = await patchResponse.json()
+        console.log('Patch JSON response: ', responsePatchJSON)
+
+        //validating price
+        expect(responsePatchJSON.id).toBe(1)
+        expect(responsePatchJSON.price).toBe(patchPayload.price)
+    })
