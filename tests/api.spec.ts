@@ -1,5 +1,6 @@
 import {test, expect} from '@playwright/test';
 import { request } from 'node:http';
+import { title } from 'node:process';
 
 test('simpleGetTest', async({request}) => {
     //Send the GET request 
@@ -52,4 +53,49 @@ test('Request_with_Query_Param', async({request})=> {
         }
     });
 
-    
+    //Verify total number of products and print id and description of all products
+    test('Total products and details', async({request}) => {
+        const responseProductSearch = await request.get('products/search')
+        expect(responseProductSearch.ok()).toBeTruthy()
+
+        //parse the json response
+        const dataJSON = await responseProductSearch.json()
+
+        //verify the product count
+        console.log(`Total products: ${dataJSON.total}`)
+        console.log(`Product returned in this response: ${dataJSON.products.length}`)
+
+        //Loop for product id and description
+        for(const productDetail of dataJSON.products){
+            console.log(`Product ID: ${productDetail.id} | Description: ${productDetail.description}`)
+        }
+    })
+
+    //Post request
+    test('Post request_Adding a product', async({request})=>{
+        const payloadData = {
+            title:'Playwright Automation Post API',
+            description:'Post API playwright description',
+            price:999,
+            category:'Technical',
+            discountPercentage: 9.9,
+            rating:5,
+            brand:'Tech QA'
+        }
+        
+        const postPayloadRequest = await request.post('/products/add', {
+            data:payloadData,
+        })
+        //verifying status code for post
+        expect(postPayloadRequest.status()).toBe(201)
+        expect(postPayloadRequest.ok()).toBeTruthy()
+
+        //Parse the JSON response
+        const postJSONresponse = await postPayloadRequest.json()
+        console.log('JSON response after post: ', postJSONresponse)
+        
+        //validating that server generated a new ID and other details
+        expect(postJSONresponse.id).toBeDefined() //to check new ID generated or not
+        expect(postJSONresponse.title).toBe(payloadData.title)
+        expect(postJSONresponse.description).toBe(payloadData.description)
+    })
