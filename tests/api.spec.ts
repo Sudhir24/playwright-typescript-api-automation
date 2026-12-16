@@ -123,3 +123,23 @@ test('Request_with_Query_Param', async({request})=> {
         expect(responsePatchJSON.id).toBe(1)
         expect(responsePatchJSON.price).toBe(patchPayload.price)
     })
+
+    //Deleting the product 1
+    test('delete the product 1', async({request})=> {
+        //Delete request for product id 1 - note: No payload is needed for deletion
+        const deleteRequestResponse = await request.delete('products/1')
+
+        //verifying status code: 200
+        expect(deleteRequestResponse.status()).toBe(200)
+        //verifying deletion response ok
+        expect(deleteRequestResponse.ok()).toBeTruthy()
+
+        //Parse JSON response - covert raw response into object
+        const deleteJSONResponseBody = await deleteRequestResponse.json()
+        console.log('Delete response body: ', deleteJSONResponseBody)
+
+        //validating deletion confirmation
+        expect(deleteJSONResponseBody.id).toBe(1)
+        expect(deleteJSONResponseBody.isDeleted).toBe(true)
+        expect(deleteJSONResponseBody.deletedOn).toBeDefined()
+    })
